@@ -38,7 +38,13 @@ public actor FileStorageProvider {
 
   /// Ensures the storage directory exists, creating it if needed.
   nonisolated private func ensureStorageDirectoryExists() throws {
-    if !FileManager.default.fileExists(atPath: storageDirectory.path) {
+    let path = storageDirectory.path(percentEncoded: false)
+    var isDirectory: ObjCBool = false
+    if FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) {
+      guard isDirectory.boolValue else {
+        throw VecturaError.loadFailed("Storage path is not a directory: \(path)")
+      }
+    } else {
       try FileManager.default.createDirectory(at: storageDirectory, withIntermediateDirectories: true)
     }
   }

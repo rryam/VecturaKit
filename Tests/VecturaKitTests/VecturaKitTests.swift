@@ -518,6 +518,20 @@ struct VecturaKitTests {
     #expect(Set(allDocuments.map(\.id)) == Set([originalID, newID]))
   }
 
+  @Test("Opening a store fails when its directory path is a regular file")
+  func openingStoreAtFilePathFails() async throws {
+    let (config, cleanup) = try makeVecturaConfig()
+    defer { cleanup() }
+    let storagePath = try #require(config.directoryURL).appending(path: config.name)
+    let contents = Data("Existing file".utf8)
+    try contents.write(to: storagePath)
+
+    await #expect(throws: VecturaError.self) {
+      _ = try await VecturaKit(config: config, embedder: FixedEmbedder())
+    }
+    #expect(try Data(contentsOf: storagePath) == contents)
+  }
+
   // MARK: - deleteDocuments No-Op Bug Fix Tests
 
   @Test("deleteDocuments with non-existent ID does not throw")
