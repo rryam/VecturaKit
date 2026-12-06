@@ -9,6 +9,13 @@ public protocol VecturaEmbedder: Sendable {
   /// The dimensionality of the embedding vectors produced by this embedder.
   var dimension: Int { get async throws }
 
+  /// Stable identity of the embedding space (model, precision, prompts, dimensions).
+  /// Default file storage rejects stores written with a different identity. Nil opts out.
+  var embeddingSpaceIdentifier: String? { get }
+
+  /// Generates an embedding for a retrieval query, which may require a distinct prompt.
+  func embedQuery(text: String) async throws -> [Float]
+
   /// Generates embeddings for multiple texts in batch.
   ///
   /// - Parameter texts: The text strings to embed.
@@ -25,6 +32,12 @@ public protocol VecturaEmbedder: Sendable {
 // MARK: - Default Implementation
 
 public extension VecturaEmbedder {
+
+  var embeddingSpaceIdentifier: String? { nil }
+
+  func embedQuery(text: String) async throws -> [Float] {
+    try await embed(text: text)
+  }
 
   /// Default implementation of single-text embedding using batch embedding.
   func embed(text: String) async throws -> [Float] {

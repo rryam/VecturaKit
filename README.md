@@ -386,6 +386,16 @@ let documentId = try await vectorDB.addDocument(text: "Sample text")
 implementations. Custom providers can override them for more efficient single-document
 lookups when their backend supports it.
 
+### Query Embeddings and Stored Vector Compatibility
+
+Override `VecturaEmbedder.embedQuery(text:)` when retrieval queries need different formatting from
+indexed documents. Vector and hybrid text search call it; it defaults to `embed(text:)`.
+
+Set `embeddingSpaceIdentifier` to a stable string covering model, precision, dimensions and
+formatting. Default file storage then refuses to reopen a store written with a different identity
+or with untagged vectors. Re-embed into a new database when the identity changes. The check runs
+once at open and is not a lock; custom storage providers enforce their own policy.
+
 ### Custom Search Engine
 
 VecturaKit supports custom search engine implementations by conforming to the `VecturaSearchEngine` protocol. This allows you to implement specialized search algorithms (pure vector, pure text, custom hybrid, or other ranking methods).
