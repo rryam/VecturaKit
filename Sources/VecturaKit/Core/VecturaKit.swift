@@ -49,7 +49,6 @@ public actor VecturaKit {
     self.embedder = embedder
 
     let embeddingSpaceIdentifier = embedder.embeddingSpaceIdentifier
-    // Legacy providers retain explicit dimension overrides; tagged providers validate them on open.
     if let configDimension = config.dimension {
       self.dimension = configDimension
       if embeddingSpaceIdentifier != nil {

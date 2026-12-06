@@ -48,12 +48,7 @@ public actor FileStorageProvider {
   /// - Parameters:
   ///   - storageDirectory: The directory URL where documents will be saved and loaded.
   ///   - cacheEnabled: Whether to enable in-memory caching (default: true)
-  ///   - embeddingSpaceIdentifier: Stable, nonempty identity checked when this store opens; nil is untagged.
-  ///
-  /// Tagged stores require the same identifier on reopen, even after reset. Nonempty legacy stores
-  /// cannot be silently adopted. This initialization check does not coordinate simultaneously open
-  /// providers/processes sharing a directory or protect writes made by an older untagged instance.
-  /// Use one active storage owner per directory.
+  ///   - embeddingSpaceIdentifier: Identity required on reopen; nil leaves the store untagged.
   public init(
     storageDirectory: URL,
     cacheEnabled: Bool = true,
@@ -85,8 +80,6 @@ public actor FileStorageProvider {
       throw VecturaError.invalidInput("Existing vectors have no embedding identity; re-embed into a new database")
     }
     do {
-      // Exclusive creation prevents a concurrent initializer from replacing the winning identity.
-      // A partial write fails closed on subsequent opens rather than admitting incompatible vectors.
       try Data(identifier.utf8).write(to: metadataURL, options: .withoutOverwriting)
     } catch CocoaError.fileWriteFileExists {
       let stored = try String(contentsOf: metadataURL, encoding: .utf8)

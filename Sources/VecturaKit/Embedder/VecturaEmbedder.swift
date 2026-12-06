@@ -9,10 +9,8 @@ public protocol VecturaEmbedder: Sendable {
   /// The dimensionality of the embedding vectors produced by this embedder.
   var dimension: Int { get async throws }
 
-  /// Stable identity of the embedding space, including model, precision, prompts and dimensions.
-  /// Default file storage checks this opt-in identity when opened. Nil preserves legacy untagged storage.
-  /// Include all settings that define compatible vectors; the identifier must be stable and nonempty.
-  /// Custom storage providers are responsible for their own compatibility checks.
+  /// Stable identity of the embedding space (model, precision, prompts, dimensions).
+  /// Default file storage rejects stores written with a different identity. Nil opts out.
   var embeddingSpaceIdentifier: String? { get }
 
   /// Generates an embedding for a retrieval query, which may require a distinct prompt.
@@ -37,7 +35,6 @@ public extension VecturaEmbedder {
 
   var embeddingSpaceIdentifier: String? { nil }
 
-  /// Preserves existing providers' single-text behavior for queries.
   func embedQuery(text: String) async throws -> [Float] {
     try await embed(text: text)
   }

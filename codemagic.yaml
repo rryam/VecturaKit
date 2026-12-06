@@ -25,8 +25,7 @@ definitions:
       script: |
         #!/bin/zsh
 
-        # Run core tests (excluding PerformanceTests).
-        # Includes provider-independent QueryEmbeddingTests and EmbeddingSpaceTests.
+        # Run core tests (excluding PerformanceTests)
         swift test --no-parallel \
           --skip PerformanceTests
     - &run_vectura_cli_smoke
